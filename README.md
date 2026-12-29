@@ -27,11 +27,21 @@ gh workflow run build-detached-btf.yml -R scllqk/Mystic-Kernel-BTF
 
 | 输入 | 默认 | 说明 |
 |---|---|---|
-| `kernel_ref` | `main` | `scllqk/Mystic-Kernel` 的 ref |
+| `kernel_repo` | `scllqk/Mystic-Kernel` | 内核源码仓库 |
+| `kernel_ref` | `main` | `kernel_repo` 的 ref |
 | `target_rom` | `oos` | `oos` / `cos` / `aosp` |
 | `expected_release` | `4.19.325-perf-kebab-scllqk` | 目标 `kernelrelease`（不含末尾 `+`） |
 
-产物 `detached-btf-scllqk-419` 包含：
+生成匹配当前设备（如 `4.19.325-perf-Mystic-Kona-myzanori-OOS-v1.0.65.7+`）的 BTF：
+
+```bash
+gh workflow run build-detached-btf.yml -R scllqk/Mystic-Kernel-BTF \
+  -f kernel_repo=myzanori/Mystic-Kernel \
+  -f kernel_ref=mystic-v1.0.65.7 \
+  -f expected_release=4.19.325-perf-Mystic-Kona-myzanori-OOS-v1.0.65.7
+```
+
+产物 `detached-btf-419` 包含：
 
 - `kebab-419-detached.btf` — raw detached BTF
 - `vmlinux.h` — `bpftool btf dump ... format c` 生成的头文件
