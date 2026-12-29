@@ -13,8 +13,8 @@ BTF_MAX_SIZE = 16 * 1024 * 1024
 BTF_KIND_MAX = 15
 
 # extra metadata length after struct btf_type (12 bytes), per kind_ops[] in 4.19 kernel/bpf/btf.c
-# None = vlen * 8 bytes
-EXTRA = {1: 4, 3: 12, 4: None, 5: None, 6: None, 13: None, 14: 4, 15: None}
+# None = vlen * 8 bytes, except DATASEC(15) = vlen * sizeof(struct btf_var_secinfo) = vlen * 12
+EXTRA = {1: 4, 3: 12, 4: None, 5: None, 6: None, 13: None, 14: 4, 15: 'datasec'}
 
 
 def main(path):
@@ -50,6 +50,8 @@ def main(path):
         ml = EXTRA.get(kind, 0)
         if ml is None:
             ml = vlen * 8
+        elif ml == 'datasec':
+            ml = vlen * 12
         p += 12 + ml
         tid += 1
     assert p == len(td), f'type section tail mismatch: consumed {p} of {len(td)}'
