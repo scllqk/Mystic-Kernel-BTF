@@ -12,9 +12,11 @@ BTF_MAX_VLEN = 0xffff
 BTF_MAX_SIZE = 16 * 1024 * 1024
 BTF_KIND_MAX = 15
 
-# extra metadata length after struct btf_type (12 bytes), per kind_ops[] in 4.19 kernel/bpf/btf.c
-# None = vlen * 8 bytes, except DATASEC(15) = vlen * sizeof(struct btf_var_secinfo) = vlen * 12
-EXTRA = {1: 4, 3: 12, 4: None, 5: None, 6: None, 13: None, 14: 4, 15: 'datasec'}
+# extra metadata length after struct btf_type (12 bytes), per include/uapi/linux/btf.h
+# INT: btf_int(4), ARRAY: btf_array(12), STRUCT/UNION: vlen*btf_member(12),
+# ENUM: vlen*btf_enum(8), FUNC_PROTO: vlen*btf_param(8), VAR: btf_var(4),
+# DATASEC: vlen*btf_var_secinfo(12)
+EXTRA = {1: 4, 3: 12, 4: 'm12', 5: 'm12', 6: 'm8', 13: 'm8', 14: 4, 15: 'm12'}
 
 
 def main(path):
@@ -48,9 +50,9 @@ def main(path):
         kinds[kind] += 1
         kflags[(kind, kf)] += 1
         ml = EXTRA.get(kind, 0)
-        if ml is None:
+        if ml == 'm8':
             ml = vlen * 8
-        elif ml == 'datasec':
+        elif ml == 'm12':
             ml = vlen * 12
         p += 12 + ml
         tid += 1
