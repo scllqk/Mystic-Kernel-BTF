@@ -180,6 +180,14 @@ jobs:
           cp "$GITHUB_WORKSPACE/kernel/$OUT/.config" "$GITHUB_WORKSPACE/btf_out/kernel.config"
           echo "SHA256SUMS:"; cat "$GITHUB_WORKSPACE/btf_out/SHA256SUMS"
 
+      - name: Upload BTF on failure (for debugging)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: detached-btf-failed-debug
+          path: btf_out/kebab-419-detached.btf
+          if-no-files-found: ignore
+
       - name: Upload detached BTF artifact
         uses: actions/upload-artifact@v4
         with:
